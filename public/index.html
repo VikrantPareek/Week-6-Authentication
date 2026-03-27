@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.8.3/axios.min.js"
+      integrity="sha512-GM+dbfuQPeVaDSIsb+vSOSJJoH3/WP3MstSIL6zYmIPCUY3wNdU32LoaGo2YtXpkP0e6Clpb8cHHHdJ1t4nVfA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <div class="sign-div">
+      SIGNUP
+      <input type="text" placeholder="username" id="signup-username" />
+      <input type="password" placeholder="password" id="signup-password" />
+      <button onclick="signup()">SIGNUP</button>
+    </div>
+    <div class="sign-div">
+      SIGNIN
+      <input type="text" placeholder="username" id="signin-username" />
+      <input type="password" placeholder="password" id="signin-password" />
+      <button onclick="signin()">SIGNIN</button>
+    </div>
+    <div id="logout-div">
+      LOGOUT
+      <button onclick="logout()">LOGOUT</button>
+    </div>
+    <div id="user-info"></div>
+    <script>
+      let signDiv = document.querySelectorAll(".sign-div");
+      let logoutDiv = document.querySelector("#logout-div");
+      function finder() {
+        if (localStorage.getItem("token") != "") {
+          signDiv[0].style.display = "none";
+          signDiv[1].style.display = "none";
+          logoutDiv.style.display = "block";
+        } else {
+          signDiv[0].style.display = "block";
+          signDiv[1].style.display = "block";
+          logoutDiv.style.display = "none";
+        }
+      }
+      setInterval(finder, 200);
+      async function signup() {
+        let username = document.querySelector("#signup-username").value;
+        let password = document.querySelector("#signup-password").value;
+        await axios.post("http://localhost:3000/signup", {
+          username: username,
+          password: password,
+        });
+        alert("You are signed up");
+      }
+      async function signin() {
+        let username = document.querySelector("#signin-username").value;
+        let password = document.querySelector("#signin-password").value;
+        let response = await axios.post("http://localhost:3000/signin", {
+          username: username,
+          password: password,
+        });
+        if (!response.data.message) {
+          localStorage.setItem("token", response.data);
+          console.log(!response.data.message);
+          alert("You are signed in");
+        } else {
+          alert("Please enter correct credientials");
+        }
+      }
+      async function logout() {
+        let response = await axios.post(
+          "http://localhost:3000/logout",
+          {},
+          {
+            headers: {
+              token: localStorage.getItem("token"),
+            },
+          },
+        );
+        localStorage.setItem("token", "");
+        alert(response.data.message);
+      }
+      async function getUserData() {
+        let userDiv = document.querySelector("#user-info");
+        let response = await axios.get("http://localhost:3000/userInfo", {
+          headers: {
+            token: localStorage.getItem("token"),
+          },
+        });
+        if (response.data.username) {
+          userDiv.innerHTML =
+            "Username: " +
+            response.data.username +
+            "<br>" +
+            "Password: " +
+            response.data.password;
+        }
+      }
+      setInterval(getUserData, 1000);
+    </script>
+  </body>
+</html>
